@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Summit Cup Final — HIGHFELL vs DUNMOOR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #0a1a2e;
+    font-family: Arial, Helvetica, sans-serif; color: #fff; }
+  #stage { position: absolute; inset: 0; }
+  #stage canvas { display: block; }
+  .hud { position: absolute; z-index: 5; }
+  /* Scoreboard: top centre, always on screen, always consistent. */
+  #scoreboard { top: 10px; left: 50%; transform: translateX(-50%); text-align: center;
+    background: rgba(8, 20, 40, 0.88); border: 2px solid #ffd54f; border-radius: 8px;
+    padding: 6px 18px 5px; min-width: 560px; }
+  #scoreboard .teams { font-size: 22px; font-weight: bold; letter-spacing: 1px; }
+  #scoreboard .teams .vs { color: #ffd54f; margin: 0 10px; }
+  #sb-score { font-size: 34px; font-weight: bold; color: #ffd54f; }
+  #scoreboard .clock { font-size: 20px; font-weight: bold; margin-top: 2px; }
+  #scoreboard .sub { font-size: 13px; color: #bcd6f5; margin-top: 2px; }
+  #banner { top: 128px; left: 50%; transform: translateX(-50%); font-size: 30px; font-weight: bold;
+    background: rgba(8, 20, 40, 0.85); border: 3px solid #fff; border-radius: 8px;
+    padding: 6px 22px; display: none; white-space: nowrap; }
+  #var-line { top: 178px; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: bold;
+    background: rgba(40, 8, 8, 0.85); border: 2px solid #ff5252; border-radius: 6px;
+    padding: 4px 14px; display: none; white-space: nowrap; }
+  /* Tactics line: top right — press level, trap state, traps sprung. */
+  #tactics-line { top: 10px; right: 10px; width: 300px; font-size: 14px; font-weight: bold;
+    background: rgba(8, 20, 40, 0.85); border: 2px solid #f5a623; border-radius: 6px;
+    padding: 6px 10px; display: none; }
+  /* Set-piece routine line: under the banner. */
+  #routine-line { top: 224px; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: bold;
+    background: rgba(8, 20, 40, 0.85); border: 2px solid #ffd54f; border-radius: 6px;
+    padding: 4px 14px; display: none; white-space: nowrap; }
+  /* Stamina strip: left edge. */
+  #stamina-box { top: 120px; left: 10px; width: 250px; background: rgba(8, 20, 40, 0.82);
+    border: 1px solid #4a7ab5; border-radius: 6px; padding: 8px; }
+  #stamina-box .st-title { font-size: 13px; font-weight: bold; color: #ffd54f; margin-bottom: 5px; }
+  .st-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; margin: 3px 0; }
+  .st-row span:first-child { width: 96px; white-space: nowrap; }
+  .st-row .fat { width: 100%; color: #ff5252; font-weight: bold; font-style: normal; font-size: 11px; }
+  .st-bar { flex: 1; height: 10px; background: #123; border-radius: 5px; overflow: hidden; }
+  .st-bar i { display: block; height: 100%; background: #4caf50; }
+  .st-row b { width: 52px; text-align: right; }
+  #st-totals { font-size: 12px; color: #bcd6f5; margin-top: 6px; }
+  /* Meters: bottom centre. */
+  .meter { bottom: 64px; left: 50%; transform: translateX(-50%); width: 420px; display: none;
+    background: rgba(8, 20, 40, 0.85); border: 1px solid #4a7ab5; border-radius: 6px; padding: 6px 10px; }
+  .meter b { font-size: 15px; }
+  .meter .bar { height: 12px; background: #123; border-radius: 6px; overflow: hidden; margin-top: 3px; }
+  .meter .bar i { display: block; height: 100%; background: #ffd54f; width: 0; }
+  .meter.off { border-color: #ff2222; }
+  .meter.off b { color: #ff5252; }
+  #shot-meter { bottom: 118px; }
+  #shot-meter .bar i { background: #ff7043; }
+  #crowd-meter { bottom: 10px; right: 10px; left: auto; transform: none; width: 220px; display: block; }
+  #crowd-meter .bar i { background: #42a5f5; }
+  #press-line { bottom: 48px; left: 10px; font-size: 14px; font-weight: bold;
+    background: rgba(80, 10, 10, 0.85); border: 1px solid #ff5252; border-radius: 6px;
+    padding: 6px 10px; display: none; }
+  #ball-height { top: 232px; right: 12px; font-size: 18px; font-weight: bold; color: #ffd54f;
+    background: rgba(8, 20, 40, 0.85); border: 1px solid #ffd54f; border-radius: 6px;
+    padding: 4px 10px; display: none; }
+  #controls { bottom: 10px; left: 50%; transform: translateX(-50%); font-size: 13px; font-weight: bold;
+    background: rgba(8, 20, 40, 0.8); border-radius: 6px; padding: 5px 12px; white-space: nowrap; }
+  /* Proof panel (shot 3): full-screen stats over a dimmed pitch. */
+  #proof { position: absolute; inset: 0; z-index: 8; display: none; background: rgba(6, 16, 32, 0.93);
+    padding: 18px 26px; color: #fff; }
+  .proof-head { font-size: 22px; font-weight: bold; color: #ffd54f; text-align: center; margin-bottom: 12px; }
+  .proof-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .proof-cell { background: #12294a; border: 1px solid #4a7ab5; border-radius: 6px; padding: 8px 10px; }
+  .proof-cell span { display: block; font-size: 12px; color: #bcd6f5; }
+  .proof-cell b { font-size: 26px; color: #fff; }
+  .tac-line { text-align: center; font-size: 16px; font-weight: bold; color: #ffd54f;
+    background: #12294a; border: 1px solid #4a7ab5; border-radius: 6px; padding: 6px; margin-bottom: 8px; }
+  .proof-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .proof-col h3 { font-size: 15px; color: #ffd54f; margin: 8px 0 4px; }
+  .proof-col div { font-size: 15px; line-height: 1.45; }
+  .minipitch { position: relative; width: 100%; height: 150px; background: #2e7d32;
+    border: 2px solid #fff; border-radius: 4px; }
+  .minipitch .dot { position: absolute; width: 12px; height: 12px; border-radius: 50%;
+    background: #ff5252; transform: translate(-50%, -50%); }
+  .minipitch .dot.on { background: #ffd54f; border: 2px solid #fff; }
+  .mini-note { font-size: 12px; color: #bcd6f5; margin-top: 4px; }
+  .fork-row { font-size: 15px; padding: 3px 6px; border-radius: 4px; }
+  .fork-row.chosen { background: #ffd54f; color: #111; font-weight: bold; }
+  .rule-line { margin-top: 10px; font-weight: bold; color: #ffd54f; }
+  .pinch { margin-top: 14px; text-align: center; font-size: 19px; font-weight: bold;
+    background: #7a1010; border-radius: 6px; padding: 8px; }
+  .match-so-far { margin-top: 14px; text-align: center; font-size: 16px; font-weight: bold;
+    background: #12294a; border: 1px solid #4a7ab5; border-radius: 6px; padding: 8px; }
+  /* Halftime fork panel. */
+  #halftime { position: absolute; inset: 0; z-index: 9; display: none; background: rgba(6, 16, 32, 0.92);
+    text-align: center; padding-top: 120px; }
+  #halftime h2 { font-size: 40px; color: #ffd54f; margin-bottom: 10px; }
+  #halftime p { font-size: 18px; margin-bottom: 22px; }
+  #halftime .fork-btn { display: inline-block; margin: 0 10px; padding: 14px 22px; font-size: 18px;
+    font-weight: bold; background: #12294a; color: #fff; border: 2px solid #ffd54f;
+    border-radius: 8px; cursor: pointer; }
+  #halftime .fork-btn:hover { background: #ffd54f; color: #111; }
+  #resume { margin-top: 26px; padding: 12px 30px; font-size: 20px; font-weight: bold;
+    background: #ffd54f; color: #111; border: none; border-radius: 8px; cursor: pointer; }
+  /* Full-time overlay (shot 4): scoreline in EXTRA-LARGE BOLD gold digits. */
+  #fulltime { position: absolute; inset: 0; z-index: 9; display: none; background: rgba(6, 16, 32, 0.88);
+    text-align: center; padding-top: 90px; }
+  #fulltime h2 { font-size: 44px; color: #fff; letter-spacing: 2px; }
+  #fulltime .teams { font-size: 30px; font-weight: bold; margin-top: 8px; }
+  #ft-score { font-size: 120px; font-weight: bold; color: #ffd54f; line-height: 1.05;
+    text-shadow: 0 0 18px rgba(255, 213, 79, 0.6); }
+  #ft-scorers { font-size: 20px; margin-top: 10px; }
+  #fulltime .cup { font-size: 18px; color: #bcd6f5; margin-top: 14px; }
+  #fulltime .win { font-size: 26px; font-weight: bold; color: #ffd54f; margin-top: 16px; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div id="scoreboard" class="hud">
+  <div class="teams"><span id="sb-home">HIGHFELL</span><span class="vs"> <span id="sb-score">0–0</span> </span><span id="sb-away">DUNMOOR</span></div>
+  <div class="clock"><span id="sb-clock">00:00</span> · <span id="sb-half">1ST HALF</span></div>
+  <div class="sub"><span id="sb-cards">CARDS HIG Y0 R0 · DUN Y0 R0</span> &nbsp;·&nbsp; <span id="sb-subs">SUBS 0/3 — NONE YET</span></div>
+</div>
+
+<div id="banner" class="hud"></div>
+<div id="var-line" class="hud"></div>
+<div id="tactics-line" class="hud"></div>
+<div id="routine-line" class="hud"></div>
+
+<div id="stamina-box" class="hud">
+  <div id="stamina"></div>
+  <div id="st-totals"></div>
+</div>
+
+<div id="pass-meter" class="hud meter"><b>PASS POWER 0%</b><div class="bar"><i></i></div></div>
+<div id="shot-meter" class="hud meter"><b>SHOT POWER 0%</b><div class="bar"><i></i></div></div>
+<div id="crowd-meter" class="hud meter"><b>CROWD 55</b><div class="bar"><i></i></div></div>
+<div id="press-line" class="hud"></div>
+<div id="ball-height" class="hud"></div>
+<div id="controls" class="hud">WASD MOVE · SPACE PASS · X SHOOT · SHIFT SPRINT · Q SWITCH · T PRESS · G TRAP · V PRESS LVL · J WALL · U SUB · P PROOF · 1/2/3 ROUTINE/SHAPE</div>
+
+<div id="proof"></div>
+
+<div id="halftime">
+  <h2>HALF TIME — HIGHFELL 0–0 DUNMOOR</h2>
+  <p>Pick a shape for the second half — and a sub. Each sub is used once, then gone.</p>
+  <button class="fork-btn" data-shape="433">1 · 4-3-3 ATTACK</button>
+  <button class="fork-btn" data-shape="442">2 · 4-4-2 BALANCED</button>
+  <button class="fork-btn" data-shape="532">3 · 5-3-2 HOLD</button>
+  <br><button id="resume">START 2ND HALF</button>
+</div>
+
+<div id="fulltime">
+  <h2>FULL TIME (AET)</h2>
+  <div class="teams">HIGHFELL vs DUNMOOR</div>
+  <div id="ft-score">2–1</div>
+  <div id="ft-scorers"></div>
+  <div class="win">WIN THE SUMMIT CUP</div>
+  <div class="cup">THE SUMMIT CUP — FINAL · SUMMIT BOWL, HIGHFELL</div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
