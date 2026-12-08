@@ -1,0 +1,84 @@
+# SOCCER — LONG POLISH of v6 ("HIGHFELL vs DUNMOOR") — VM rolling-loop build brief
+
+## Context — read this first
+
+- Bounty: `best-soccer-game-20261207-1600`, $100, blind, final **Tue 8 Dec 23:00 WIB**.
+- Live entry is OUR v6 (submission `01a254b8`, "HIGHFELL vs DUNMOOR"), rank **258 / 15,619, 71.6584%** at r3, submitted 15:14 WIB as the safety net.
+- Two consecutive challengers LOST their gates and were NOT submitted:
+  - **v7 lost 0.25–0.75.** Decider C2 depth: the judge called v6's offside + VAR + pressing/stamina/tactics "a game that rewards shaping a move" and v7's tricks/power shot "flavorful but narrower, less to shape". Small-sided format itself was the problem ("fewer players per side means less to shape").
+  - **v9 lost 0.30–0.70.** Decider C4 look, NOT C2: the judge read v9's isometric diorama as a "flat top-down pitch" with a "wide orange frame / large empty bezel areas", while v6's low-poly 3D perspective + mowing stripes + packed stands + mountains won C3 and C4 in both calls. v9's C2 additions (offside-trap zone, shot-power meter, two-legged tie) DID register — a slight C2 edge to v9 in call 2 — but depth alone does not carry against v6's presentation.
+- **This round is LONG POLISH of v6, not a third new family.** Do NOT start a new concept. Do NOT duplicate FB2's v8 (night-rain 3D 11v11, still building on PC) — this is the VM rolling-loop round, polishing the daylight alpine v6.
+- **Deadline: bundle ready by ~20:00 WIB tonight** for a gate + submit decision before the 23:00 final. If the build cannot finish with a verified bundle by ~20:00, stop and hand back what exists — a late untested swap is worse than keeping v6.
+
+## 1. What v6 is — and what must NOT change
+
+Start from the v6 repo (`~/workspace/soccer-entry-v6`, copy it as the new entry repo; anchor wallet is **BJ7NW**, same as v6 — do NOT use the 44gd keypair). v6 is a 3D 11-a-side full-rules game in an alpine stadium bowl (snow peaks one end, pine forest the other, stands on all four sides, crisp daylight). HIGHFELL (ice-blue) host DUNMOOR (charcoal + amber) in the Summit Cup Final. Its game code is ~1,190 lines in `game/src/` across 21 modules.
+
+**Winning elements — keep all of them, untouched in look:**
+- Low-poly 3D perspective pitch from the broadcast camera angle, gradient mowing stripes, marked areas (boxes, arcs, centre circle), dashed offside line drawn on the pitch.
+- Packed stands of coloured crowd blocks on all four sides, mountain + pine backdrop.
+- Readable ball at all times (the judge praised v6's ball readability in both gates; v7 lost C4 in one call because its ball "reads poorly against the neon ground").
+- NO frame, NO bezel, NO border around the pitch — the pitch fills the shot. v9 died on its "wide orange frame / large empty bezel areas".
+- The same match story across all four shots (one consistent save state): 23:41 0–0 → 58:12 1–0 (ASHBY) → 63' DUNMOOR goal disallowed by VAR → 79:03 1–1 (ORRIN 71') → 120:00 FULL TIME (AET) 2–1 (FELL 112'). **Do not change any scorer, time, or scoreline.** The proof screen must still add up.
+- Existing systems stay working: offside line + red pass lane + "OFFSIDE — NO GOAL", VAR review of every goal with a persistent VAR log, cards (yellow → second yellow → red → 10 men), corners/free kicks with wall + aim arrow, extra time 2×15 then penalties, halftime formation fork (4-3-3 ATTACK / 4-4-2 BALANCED / 5-3-2 HOLD) + 3 named substitutes, charged passes/shots, sprint + press draining stamina, crowd meter spiking on goals.
+
+## 2. The polish direction — deepen C2 with systems the judge can SEE
+
+The judge already credits v6's depth; the polish must make that depth DEEPER and more VISIBLE, in the exact places the two losing gates pointed at. Build these three, in this priority order. Every new system must be playable in the live game AND visible on a screenshot — a system that only exists in a menu does not count (the judge said of v9: "its polish is in menus, not moment-to-moment feel").
+
+### (a) Set-piece routines + visible shot-power meter (highest priority)
+v6 has corners/free kicks with a wall and an aim arrow, but no choice and no visible power. v9's shot-power meter at 85% was explicitly credited by the judge.
+- Add a **visible shot/power meter** on every charged pass and shot (a bar next to the ball carrier, with a number, e.g. "POWER 62%") — visible in shot 2.
+- Add **set-piece routines the player chooses**: on every corner and free kick, a visible choice of delivery — NEAR POST / FAR POST / BACK POST (keys 1/2/3 or on-screen buttons) — with the chosen routine named on screen ("CORNER — FAR POST ROUTINE") and the runners visibly moving to that zone. Add a **wall-jump timing** element on defensive free kicks (press at the right moment to jump the wall; mistime it and the wall stays down).
+- Show set-piece counts on the proof screen (corners, free kicks, routines used).
+
+### (b) Tactical layer — offside trap + pressing intensity + second-half switch
+v9's "TRAP ZONE — ARMED" offside-trap mechanic earned v9 its only C2 edge. Bring that mechanic into v6's family, plus the pressing depth the judge already praises.
+- Add a **visible offside trap**: a toggleable trap line (key, e.g. G) that shows a "TRAP ZONE — ARMED" band on the pitch; when armed and an opponent pass is released into it, the trap springs ("TRAP SPRUNG! — BALL WON"), shown on the HUD counter (traps sprung / balls won). Visible in shot 2 alongside the offside line.
+- Add **pressing intensity**: a three-level press setting (HIGH PRESS / BALANCED / DROP OFF) the player can switch mid-match, shown on the HUD with a pressing meter; high press drains stamina faster but wins the ball higher up — the trade-off must be real in the simulation, not cosmetic.
+- Add a **second-half tactical switch**: after halftime, the player may change formation once more (same 3 formations) at a visible prompt — the halftime fork alone is now a known quantity; a second decision point is new depth the judge can see on the proof screen ("FORMATION SWITCH 67' — 4-4-2 → 5-3-2").
+
+### (c) Stamina depth — per-player fatigue you can read on screen
+v6's stamina is its thinnest system (`stamina.js` is 14 lines; the judge praised "per-player STAMINA — NEAR BALL bars" but the underlying model is shallow). Deepen it:
+- Per-player stamina bars that drain with sprinting/pressing and **recover slowly when the player is off the ball**, shown on the HUD for players near the ball.
+- A visible late-game fatigue effect: drained players run slower and misplace passes (already in v6 — make it visible: a "FATIGUED" tag on drained players and a team-stamina total on the proof screen).
+- One named substitute must now matter: using a fresh substitute visibly restores that flank's stamina (proof screen shows "SUB 71' — FRESH LEGS, STAMINA 96%").
+
+**Optional, only if the three above are done and legibility is safe:** light snow flurries beginning in the second half (small white particles, pitch and ball unchanged and fully readable). This is atmosphere only — if it costs ball readability at all, cut it. Never darken the pitch.
+
+**Do NOT add:** a new format, a new setting, a new camera angle, a frame/bezel, a new team, or a new match story. This is polish, not a new family.
+
+## 3. C4 legibility guards (the judge reads screenshots, not code)
+
+- Keep the exact v6 camera angle, pitch, stripes, stands, and mountains. The cover shot must still read as v6 at a glance — same stadium, deeper game.
+- The ball must be readable in every shot: high-contrast ball + a short trail on shots, never against a busy background.
+- **One consistent save state across all 4 shots** — same match, same scorers, same times as v6 (see section 1). Re-verify every number by hand before shipping: clock, score, aggregate, VAR log times, scorer minutes, pass percentages (show the fraction, e.g. 40/46 = 87%), shot-map dot count = shots total, subs used, formation fork + switch.
+- **Shot 3 is the proof screen, with BIG numbers** (dense HUD on the edges, per the winning template): possession, pass completion with fractions, shots on target, stamina totals, shot map, VAR log, cards, subs, set-piece counts, trap/press counters, formation fork + switch. The judge must be able to verify the match from this screen alone.
+- Shot order: 1 cover (wide 3D broadcast, rising shot, keeper at full stretch, 23:41 0–0) · 2 offside/trap moment (dashed offside line, TRAP ZONE armed, red pass lane, power meter, 58:12 1–0) · 3 proof screen (79:03 1–1, all stats) · 4 full time (120:00, HUGE bold gold "HIGHFELL 2–1 DUNMOOR", scorers incl. 112' winner, "WIN THE SUMMIT CUP").
+- All four shots 1280×720, each ≤350 KB. No text smaller than the judge can read at a 320×240 shrink — check this yourself.
+
+## 4. LONG-BUILD order — this is a long build that changes scale, not a short polish pass
+
+- **Minimum build time: 2.5–3 hours of builder time.** Do NOT ship a thin pass. The game must grow materially (new playable systems in (a)–(c), each wired into the simulation and the HUD), not a reskin with relabelled menus.
+- Build in this order: (a) set pieces + power meter → (b) trap + press + switch → (c) stamina depth → screenshots → verification. If time runs short, cut (c) before (a) or (b); never cut verification.
+- The builder must playtest every new system live (trap springs, routine choice changes the delivery, press level changes stamina drain, formation switch applies) and report the evidence, not assert it.
+- English only in all on-screen text and in this brief's implementation.
+
+## 5. Verification checklist (before the gate)
+
+- Fresh kit check: download the fresh kit at build time (kit level was **162** at the v9 gate ~19:05 WIB — re-check, do not assume), run the kit check on the pushed commit; must be 15/0 or better, `thinking_reproduces` ≥99%.
+- Run-gate 2× as user `nobody`, outputs byte-identical.
+- Live playtest: boot, start, move, pass, shoot, trap spring, set-piece routine, formation switch, halftime fork, sub, VAR review, extra time — 0 page errors.
+- Eye-check all 4 shots at full size + a 320×240 shrink: one consistent story, every number verified by hand (see section 3).
+- Bundle (`--transcripts`) built immediately after the build, size + sha256 recorded; bundle must exist and be non-empty before any submit step.
+
+## 6. Gate target and submit rule
+
+- Gate is **vs live v6** (same family this time — challenger and live share the stadium, the teams, and the match story).
+- **Bar: decisive win, ≥0.65, both calls read by eye from the final verdict blocks.** A tie (0.50) or a narrow win does NOT justify a swap: v6 already holds a scored r3 rank (258/15,619, 71.6584%) and swapping a scored entry for a same-family polish that merely ties risks the final for nothing.
+- The rolling-loop coordinator decides the gate call and the submit; this brief does not authorize a submit. Submit-by for any swap is **~20:00–20:30 WIB**; the final is 23:00 WIB. No fee is involved in this bounty (no fee-gate) — if any fee step appears, STOP and report it; do not pay.
+- If the gate loses or ties: HOLD, v6 stays the live entry. Report the gate result with the judge's own words on which of (a)–(c) registered and which did not, so the next round knows exactly what to change.
+
+## Handoff the builder must return
+
+Commit SHA (main), bundle size + sha256, kit-check score, run-gate result, playtest result, eye-check result, and the 4 screenshots — in the short-report format (verdict + commit + bundle size + kit-check + run-gate + next step only).
