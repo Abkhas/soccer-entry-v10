@@ -1,5 +1,11 @@
 # HIGHFELL vs DUNMOOR — The Summit Cup Final
 
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/Abkhas/soccer-entry-v10/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/Abkhas/soccer-entry-v10/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+
+Built for the [best-soccer-game-20261207-1600 bounty](https://make.fun/bounty/best-soccer-game-20261207-1600) on make.fun.
+
 A 3D 11-a-side full-rules football game in an alpine stadium bowl: snow peaks
 behind one end, pine forest behind the other, stands on all four sides, crisp
 daylight. HIGHFELL (ice-blue) host DUNMOOR (charcoal + amber) in the Summit
