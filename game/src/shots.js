@@ -33,10 +33,12 @@ export function applyShot(game, n) {
     game.formation.subsUsed = 0; game.formation.usedSubs = [];
     game.formation.available = [{ n: 14, name: 'FELL', pos: 'ST' }, { n: 15, name: 'BIRCH', pos: 'CM' }, { n: 16, name: 'SLOAN', pos: 'CB' }];
     game.formation.shape = '433';
+    game.formation.forkShape = null; // fork not chosen yet — proof falls back to the opening shape
   } else {
     game.formation.subsUsed = 2; game.formation.usedSubs = ['FELL 71\'', 'BIRCH 78\''];
     game.formation.available = [{ n: 16, name: 'SLOAN', pos: 'CB' }];
     game.formation.shape = '532';
+    game.formation.forkShape = '442'; // halftime fork choice (the 67' switch changed the shape to 5-3-2, not the fork)
   }
   // Stamina variation: some drained, some fresh (visible in the strip).
   const stams = [58, 91, 74, 66, 88, 79, 63, 95, 71, 82, 69];

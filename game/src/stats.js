@@ -32,9 +32,13 @@ export class Stats {
       return `<i class="dot ${s.on ? 'on' : ''}" style="left:${x}%;top:${z}%"></i>`;
     }).join('');
     const varLines = VAR_LOG.map(v => `<div>${v.text}</div>`).join('');
+    // Highlight the halftime FORK CHOICE, not the current shape: after the
+    // 67' switch the current shape is 5-3-2 but the fork choice was 4-4-2.
+    // Fall back to the current shape when no fork choice is recorded yet.
+    const forkId = g.formation.forkShape || g.formation.shape;
     const fork = FORMATIONS.map(f =>
-      `<div class="fork-row ${f.id === g.formation.shape ? 'chosen' : ''}">` +
-      `${f.id === g.formation.shape ? '▶ ' : '○ '}${f.label} — ${f.desc}</div>`).join('');
+      `<div class="fork-row ${f.id === forkId ? 'chosen' : ''}">` +
+      `${f.id === forkId ? '▶ ' : '○ '}${f.label} — ${f.desc}</div>`).join('');
     const subs = g.formation.available.map(s => `${s.n} ${s.name} (${s.pos})`).join(' · ') || 'NONE LEFT';
     // Only goals scored by this clock time — the 112' winner has not happened at 79:03.
     const nowMin = Math.floor(g.clock.seconds / 60);

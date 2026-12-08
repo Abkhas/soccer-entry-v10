@@ -20,6 +20,9 @@ export class Formation {
   constructor(game) {
     this.game = game;
     this.shape = '433';
+    this.forkShape = null; // halftime fork choice, separate from the current
+    // shape: a second-half switch changes the shape, not the fork the
+    // proof screen highlights.
     this.subsUsed = 0;
     this.subsMax = 3;
     this.usedSubs = [];      // names of subs already on
@@ -50,6 +53,11 @@ export class Formation {
     } else {
       g.hud.setBanner(`FORMATION — ${FORMATIONS.find(f => f.id === id).label}`, '#ffffff');
     }
+    // Record the fork choice separately from the current shape: any shape
+    // chosen outside second-half play is a fork choice (the halftime panel,
+    // or a first-half change); a second-half in-play change is the switch
+    // (recorded above) and must not overwrite the fork.
+    if (!(g.clock.half >= 2 && g.clock.phase === 'play')) this.forkShape = id;
     g.hud.renderScoreboard();
   }
   // Substitute a named sub for the most drained outfield player. The sub
